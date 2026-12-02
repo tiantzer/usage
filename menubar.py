@@ -925,13 +925,16 @@ class AppDelegate(NSObject):
     def _compose_title(self, state: MenuState) -> str:
         claude_pct = state.claude_session.percent
         weekly_pct = state.claude_weekly.percent
+        fable_pct = state.claude_fable.percent
+        # 有哪個上限就顯示哪個：5 小時（有才顯示）＋每週全部模型＋每週 Fable
+        parts = []
         if claude_pct is not None:
-            base = f"Claude {_format_percent(claude_pct)}%"
-        elif weekly_pct is not None:
-            # 沒有 5 小時限制的方案：選單列改顯示每週用量
-            base = f"Claude 週 {_format_percent(weekly_pct)}%"
-        else:
-            base = "Claude --"
+            parts.append(f"{_format_percent(claude_pct)}%")
+        if weekly_pct is not None:
+            parts.append(f"週 {_format_percent(weekly_pct)}%")
+        if fable_pct is not None:
+            parts.append(f"Fable {_format_percent(fable_pct)}%")
+        base = "Claude " + " · ".join(parts) if parts else "Claude --"
         if self.codex_5h_pct is None:
             return base
         return f"{base} · Codex {self.codex_5h_pct}%"
