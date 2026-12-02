@@ -926,18 +926,17 @@ class AppDelegate(NSObject):
         claude_pct = state.claude_session.percent
         weekly_pct = state.claude_weekly.percent
         fable_pct = state.claude_fable.percent
-        # 有哪個上限就顯示哪個：5 小時（有才顯示）＋每週全部模型＋每週 Fable
+        # 短版標題：有哪個上限就顯示哪個，例 "All-35 FBL-31 CDX-92"
         parts = []
         if claude_pct is not None:
-            parts.append(f"{_format_percent(claude_pct)}%")
+            parts.append(f"5H-{_format_percent(claude_pct)}")
         if weekly_pct is not None:
-            parts.append(f"週 {_format_percent(weekly_pct)}%")
+            parts.append(f"All-{_format_percent(weekly_pct)}")
         if fable_pct is not None:
-            parts.append(f"Fable {_format_percent(fable_pct)}%")
-        base = "Claude " + " · ".join(parts) if parts else "Claude --"
-        if self.codex_5h_pct is None:
-            return base
-        return f"{base} · Codex {self.codex_5h_pct}%"
+            parts.append(f"FBL-{_format_percent(fable_pct)}")
+        if self.codex_5h_pct is not None:
+            parts.append(f"CDX-{self.codex_5h_pct}")
+        return " ".join(parts) if parts else "Claude --"
 
 
 def run_app(mock: bool = False, interval: int = 60) -> None:
